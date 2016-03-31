@@ -1,11 +1,10 @@
 # Video Transcoding API
 
-The video transcoding API provides an agnostic API to transcode media assets across different cloud services. Currently, it supports the following providers:
+The Video Transcoding API provides an agnostic API to transcode media assets across different cloud services. Currently, it supports the following providers:
 
 - [Elemental Conductor](http://www.elementaltechnologies.com/products/elemental-conductor)
 - [Encoding.com](encoding.com)
 - [Amazon Elastic Transcoder](https://aws.amazon.com/elastictranscoder/)
-
 
 ## Setting Up
 
@@ -40,9 +39,7 @@ export AWS_SECRET_ACCESS_KEY=your.secret.access.key
 export AWS_REGION="us-east-1"
 ```
 
-In order to store preset maps, job statuses and callback URL's we also need to have a Redis instance running. Learn how to setup and run a Redis [here](http://redis.io/topics/quickstart).
-
-With the Redis instance running, set its configuration variables:
+In order to store preset maps, job statuses and callback URLs we need a Redis instance running. Learn how to setup and run a Redis [here](http://redis.io/topics/quickstart). With the Redis instance running, set its configuration variables:
 
 ````
 export REDIS_ADDR=200.221.14.140
@@ -68,7 +65,9 @@ $ make test
 
 ### Creating a Preset
 
-```
+Given a JSON file called `preset.json`:
+
+```json
 {
   "providers": ["elastictranscoder", "elementalconductor", "encodingcom"],
   "preset": {
@@ -90,11 +89,12 @@ $ make test
 }
 ```
 
-```
-curl -X POST -d @preset.json http://api.host.com/presets
-```
+The Encoding API will try to create the preset in all providers described on `providers` field. It will also create a PresetMap registry on Redis which is a map for all the PresetID on providers.
 
 ```
+$ curl -X POST -d @preset.json http://api.host.com/presets
+```
+```json
 {
   "PresetMap": "Preset_Test",
   "Results": {
@@ -113,6 +113,16 @@ curl -X POST -d @preset.json http://api.host.com/presets
   }
 }
 ```
+
+### Creating a PresetMap
+
+Some providers like [Encoding.com](encoding.com) don't support preset creation throughout the API. The alternative is to create the preset manually on the control panel and associate it with the Encoding API by creating a PresetMap.
+
+```
+curl -XPOST -d '{"name":"nyt_preset", "providerMapping": {"encodingcom": "preset_manual_id", "output": {"extension": "ts"}}' http://api.host.com/presetmaps
+```
+
+### Listing PresetMaps
 
 ### Creating a Job
 
