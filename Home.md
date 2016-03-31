@@ -39,7 +39,7 @@ export AWS_SECRET_ACCESS_KEY=your.secret.access.key
 export AWS_REGION="us-east-1"
 ```
 
-In order to store preset maps, job statuses and callback URLs we need a Redis instance running. Learn how to setup and run a Redis [here](http://redis.io/topics/quickstart). With the Redis instance running, set its configuration variables:
+In order to store preset maps, job statuses, and callback URLs we need a Redis instance running. Learn how to setup and run a Redis [here](http://redis.io/topics/quickstart). With the Redis instance running, set its configuration variables:
 
 ````
 export REDIS_ADDR=200.221.14.140
@@ -118,7 +118,7 @@ $ curl -X POST -d @preset.json http://api.host.com/presets
 Some providers like [Encoding.com](encoding.com) don't support preset creation throughout the API. The alternative is to create the preset manually on the control panel and associate it with the Encoding API by creating a PresetMap.
 
 ```
-curl -XPOST -d '{"name":"preset_name", "providerMapping": {"encodingcom": "presetmanual_id",
+curl -XPOST -d '{"name":"preset_name", "providerMapping": {"encodingcom": "preset_id",
 "output": {"extension": "ts"}}' http://api.host.com/presetmaps
 ```
 
@@ -154,11 +154,23 @@ curl -X GET http://api.host.com/presetmaps
 ### Deleting PresetMap
 
 ```
- curl -X DELETE http://localhost:8080/presetmaps/preset-1
+ curl -X DELETE http://api.host.com/presetmaps/preset-1
 ```
 
 ### Creating a Job
 
+Given a job.json:
+```json
+{
+  "presets": ["preset_1", "preset_2"],
+  "provider": "encodingcom",
+  "source": "http://nytimes.com/BickBuckBunny.mov?nocopy",
+  "statusCallbackInterval": 5,
+  "statusCallbackURL": "http://callback.server.com/status",
+  "completionCallbackURL": "http://callback.server.com/done",
+  "streamingParams": {}
+}
 ```
-curl -XPOST -H "Content-Type: application/json" -d '{ "source":"http://nyt-encodingcom-tests.s3.amazonaws.com/vid-diesel/edit300s_h264.mov?nocopy", "presets":["preset_1", "preset_2"], "provider":"encodingcom", "streamingParams":{}, "statusCallbackURL": "http://localhost:8000/status", "statusCallbackInterval":5, "completionCallbackURL":"http://localhost:8000/done" }' http://localhost:8080/jobs
+```
+curl -XPOST -H "Content-Type: application/json" -d @job.json  http://api.host.com/jobs
 ```
