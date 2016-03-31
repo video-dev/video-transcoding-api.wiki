@@ -118,7 +118,7 @@ $ curl -X POST -d @preset.json http://api.host.com/presets
 Some providers like [Encoding.com](encoding.com) don't support preset creation throughout the API. The alternative is to create the preset manually on the control panel and associate it with the Encoding API by creating a PresetMap.
 
 ```
-curl -XPOST -d '{"name":"nyt_preset", "providerMapping": {"encodingcom": "preset_manual_id",
+curl -XPOST -d '{"name":"preset_name", "providerMapping": {"encodingcom": "presetmanual_id",
 "output": {"extension": "ts"}}' http://api.host.com/presetmaps
 ```
 
