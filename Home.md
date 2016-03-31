@@ -44,7 +44,6 @@ In order to store preset maps, job statuses and callback URLs we need a Redis in
 ````
 export REDIS_ADDR=200.221.14.140
 export REDIS_PASSWORD=p4ssw0rd.here
-
 ```
 If you are running Redis in the same host of the API and on the default port (6379) the API will automatically find the instance and connect to it. 
 
@@ -126,7 +125,7 @@ curl -XPOST -d '{"name":"nyt_preset", "providerMapping": {"encodingcom": "preset
 ### Listing PresetMaps
 
 ```
-curl http://api.host.com/presetmaps
+curl -X GET http://api.host.com/presetmaps
 ```
 ```json
 {
@@ -150,6 +149,12 @@ curl http://api.host.com/presetmaps
     }
   }
 }
+```
+
+### Deleting PresetMap
+
+```
+ curl -X DELETE http://localhost:8080/presetmaps/preset-1
 ```
 
 ### Creating a Job
