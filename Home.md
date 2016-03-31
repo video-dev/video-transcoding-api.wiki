@@ -159,7 +159,7 @@ $  curl -X DELETE http://api.host.com/presetmaps/preset-1
 
 ### Creating a Job
 
-Given a job.json:
+Given a `job.json`:
 ```json
 {
   "presets": ["preset_1", "preset_2"],
