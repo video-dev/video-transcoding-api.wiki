@@ -118,14 +118,14 @@ $ curl -X POST -d @preset.json http://api.host.com/presets
 Some providers like [Encoding.com](encoding.com) don't support preset creation throughout the API. The alternative is to create the preset manually on the control panel and associate it with the Encoding API by creating a PresetMap.
 
 ```
-curl -XPOST -d '{"name":"preset_name", "providerMapping": {"encodingcom": "preset_id",
+$ curl -XPOST -d '{"name":"preset_name", "providerMapping": {"encodingcom": "preset_id",
 "output": {"extension": "ts"}}' http://api.host.com/presetmaps
 ```
 
 ### Listing PresetMaps
 
 ```
-curl -X GET http://api.host.com/presetmaps
+$ curl -X GET http://api.host.com/presetmaps
 ```
 ```json
 {
@@ -154,7 +154,7 @@ curl -X GET http://api.host.com/presetmaps
 ### Deleting PresetMap
 
 ```
- curl -X DELETE http://api.host.com/presetmaps/preset-1
+$  curl -X DELETE http://api.host.com/presetmaps/preset-1
 ```
 
 ### Creating a Job
@@ -172,5 +172,5 @@ Given a job.json:
 }
 ```
 ```
-curl -XPOST -H "Content-Type: application/json" -d @job.json  http://api.host.com/jobs
+$ curl -XPOST -H "Content-Type: application/json" -d @job.json  http://api.host.com/jobs
 ```
