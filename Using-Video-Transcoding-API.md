@@ -60,7 +60,7 @@ Given a JSON file called `preset.json`:
 }
 ```
 
-The Encoding API will try to create the preset in all providers described on the `providers` field. It will also create a PresetMap registry on Redis, which is a map for all the PresetID on providers.
+The Encoding API will try to create the preset in all providers described on the `providers` field. It will also create a PresetMap registry on Redis, which is a map for all the provider's PresetIDs.
 
 ```
 $ curl -X POST -d @preset.json http://api.host.com/presets
