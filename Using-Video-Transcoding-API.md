@@ -60,7 +60,7 @@ Given a JSON file called `preset.json`:
 }
 ```
 
-The Encoding API will try to create the preset in all providers described on `providers` field. It will also create a PresetMap registry on Redis which is a map for all the PresetID on providers.
+The Encoding API will try to create the preset in all providers described on the `providers` field. It will also create a PresetMap registry on Redis, which is a map for all the PresetID on providers.
 
 ```
 $ curl -X POST -d @preset.json http://api.host.com/presets
@@ -87,7 +87,7 @@ $ curl -X POST -d @preset.json http://api.host.com/presets
 
 ### Creating a PresetMap
 
-Some providers like [Encoding.com](encoding.com) don't support preset creation throughout the API. The alternative is to create the preset manually on provider's control panel and associate it with the Encoding API by creating a PresetMap.
+Some providers like [Encoding.com](encoding.com) don't support preset creation through the API. The alternative is to create the preset manually on the provider's control panel and associate it with the Encoding API by creating a PresetMap.
 
 ```
 $ curl -XPOST -d '{"name":"preset_name", "providerMapping": {"encodingcom": "preset_id",
@@ -131,9 +131,9 @@ $  curl -X DELETE http://api.host.com/presetmaps/preset-1
 
 ### Creating a Job
 
-The API notifies transcoding progress and completion throughout callback URLs passed when creating the job. It also receives one more presetmaps, the provider and streaming parameters in case you want to create HTTP Streaming outputs.
+To create a job you need to specify a few required parameters: one or more `preset`, a `provider`, a video `source`. Additionally, there are optional parameters such as: callback URLs that notifies the transcoding progress and completion of the job and streaming parameters in case you want to create Adaptive Streamings outputs (HLS, DASH) 
 
-`job.json` example:
+See an example below for `job.json`:
 
 ```json
 {
