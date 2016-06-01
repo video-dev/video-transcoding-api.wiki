@@ -45,17 +45,23 @@ Given a JSON file called `preset.json`:
     "name": "Preset_Test",
     "description": "This is an example preset",
     "container": "m3u8",
-    "height": "720",
-    "videoCodec": "h264",
-    "videoBitrate": "1000000",
-    "gopSize": "90",
-    "gopMode": "fixed",
+
     "profile": "Main",
     "profileLevel": "3.1",
     "rateControl": "VBR",
-    "interlaceMode": "progressive",
-    "audioCodec": "aac",
-    "audioBitrate": "64000"
+    "video": {
+        "height": "720", 
+        "width": "1080", 
+        "codec": "h264",
+        "bitrate": "1000000",
+        "gopSize": "90",
+        "gopMode": "fixed",
+        "interlaceMode": "progressive"
+    },
+    "audio": {
+        "codec": "aac",
+        "bitrate": "64000"
+    } 
   }
 }
 ```
