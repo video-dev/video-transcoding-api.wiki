@@ -45,7 +45,6 @@ Given a JSON file called `preset.json`:
     "name": "Preset_Test",
     "description": "This is an example preset",
     "container": "m3u8",
-
     "profile": "Main",
     "profileLevel": "3.1",
     "rateControl": "VBR",
