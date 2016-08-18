@@ -151,7 +151,7 @@ See an example below for `job.json`:
   "statusCallbackURL": "http://callback.server.com/status",
   "completionCallbackURL": "http://callback.server.com/done",
   "streamingParams": {
-    "SegmentDuration": "10",
+    "SegmentDuration": 10,
     "Protocol": "hls"
   }
 }
