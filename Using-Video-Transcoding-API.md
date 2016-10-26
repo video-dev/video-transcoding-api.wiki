@@ -219,14 +219,14 @@ All file names are optional, the transcoding-api will pick some defaults:
 With the `jobId` returned by job creation:
 
 ```
-$ curl -X GET http://api.host.com/jobs/95e1ebbd6330f2b3
+$ curl -X GET http://api.host.com/jobs/cbdf9a3886b84c10
 ```
 ```json
 {
   "providerJobId": "1477508730516-t2yo6o",
-  "status": "started",
+  "status": "finished",
   "providerName": "elastictranscoder",
-  "progress": 0,
+  "progress": 100,
   "providerStatus": {
     "outputs": {
       "cbdf9a3886b84c10/awesome_video.mp4": ""
@@ -239,12 +239,16 @@ $ curl -X GET http://api.host.com/jobs/95e1ebbd6330f2b3
         "path": "s3://mybucket/cbdf9a3886b84c10/awesome_video.mp4",
         "container": "mp4",
         "videoCodec": "H.264",
-        "height": 0,
-        "width": 0
+        "height": 1080,
+        "width": 1920
       }
     ]
   },
-  "mediaInfo": {}
+  "mediaInfo": {
+    "duration": 349315000000,
+    "height": 1080,
+    "width": 1920
+  }
 }
 ```
 
