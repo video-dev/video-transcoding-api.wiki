@@ -1,4 +1,3 @@
-
 ![video-transcoding-api logo](https://cloud.githubusercontent.com/assets/244265/14191217/ae825932-f764-11e5-8eb3-d070aa8f2676.png)
 # Video Transcoding API How To
 
@@ -23,14 +22,26 @@ $ curl -X GET http://api.host.com/providers/encodingcom
 ```
 ```json
 {
+  "name": "encodingcom",
   "capabilities": {
-    "destinations": ["akamai", "s3"],
-    "input": ["prores", "h264"],
-    "output": ["mp4", "hls", "webm"]
+    "input": [
+      "prores",
+      "h264"
+    ],
+    "output": [
+      "mp4",
+      "hls",
+      "webm"
+    ],
+    "destinations": [
+      "akamai",
+      "s3"
+    ]
   },
-  "enabled": true,
-  "health": {"ok": true},
-  "name": "encodingcom"
+  "health": {
+    "ok": true
+  },
+  "enabled": true
 }
 ```
 
@@ -42,15 +53,15 @@ Given a JSON file called `preset.json`:
 {
   "providers": ["elastictranscoder", "elementalconductor", "encodingcom"],
   "preset": {
-    "name": "Preset_Test",
+    "name": "sample_preset",
     "description": "This is an example preset",
     "container": "m3u8",
     "profile": "Main",
     "profileLevel": "3.1",
     "rateControl": "VBR",
     "video": {
-        "height": "720", 
-        "width": "1080", 
+        "height": "720",
+        "width": "1080",
         "codec": "h264",
         "bitrate": "1000000",
         "gopSize": "90",
@@ -60,45 +71,61 @@ Given a JSON file called `preset.json`:
     "audio": {
         "codec": "aac",
         "bitrate": "64000"
-    } 
+    }
   }
 }
 ```
 
-The Encoding API will try to create the preset in all providers described on the `providers` field. It will also create a PresetMap registry on Redis, which is a map for all the provider's PresetIDs.
+The Encoding API will try to create the preset in all providers specified in
+the `providers` field. It will also create a PresetMap registry on Redis, which
+is a map for all the provider's PresetIDs.
 
-You can just set `width` or `height` instead of both if you want to maintain source's **aspect ratio**.
+You can just set `width` or `height` instead of both if you want to maintain
+source's **aspect ratio**.
 
 ```
 $ curl -X POST -d @preset.json http://api.host.com/presets
 ```
 ```json
 {
-  "PresetMap": "Preset_Test",
   "Results": {
     "elastictranscoder": {
-      "Error": "",
-      "PresetID": "1459293696042-8p8hak"
+      "PresetID": "1477507104705-jb2p0b",
+      "Error": ""
     },
     "elementalconductor": {
-      "Error": "",
-      "PresetID": "Preset_Test"
+      "PresetID": "sample_preset",
+      "Error": ""
     },
     "encodingcom": {
-      "Error": "creating preset: CreatePreset is not implemented in Encoding.com provider",
-      "PresetID": ""
+      "PresetID": "sample_preset",
+      "Error": ""
     }
-  }
+  },
+  "PresetMap": "sample_preset"
 }
 ```
 
 ### Creating a PresetMap
 
-Some providers like [Encoding.com](encoding.com) don't support preset creation through the API. The alternative is to create the preset manually on the provider's control panel and associate it with the Encoding API by creating a PresetMap.
+Sometimes users want to reuse a preset that's already defined in the provider,
+so it's possible to skip the preset creation and just map it to a Video
+Transcoding API preset. This is called a PresetMap in the API, and creating a
+new presetmap is very simple:
 
 ```
-$ curl -XPOST -d '{"name":"preset_name", "providerMapping": {"encodingcom": "preset_id",
-"output": {"extension": "ts"}}' http://api.host.com/presetmaps
+$ curl -XPOST -d '{"name":"1080p_mp4", "providerMapping": {"elastictranscoder": "1351620000001-000001"}, "output": {"extension": "mp4"}}' http://api.host.com/presetmaps
+```
+```json
+{
+  "name": "1080p_mp4",
+  "providerMapping": {
+    "elastictranscoder": "1351620000001-000001"
+  },
+  "output": {
+    "extension": "mp4"
+  }
+}
 ```
 
 ### Listing PresetMaps
@@ -108,23 +135,24 @@ $ curl -X GET http://api.host.com/presetmaps
 ```
 ```json
 {
-  "nyt_preset": {
-    "name": "nyt_preset",
-    "output": {
-      "extension": "ts"
-    },
+  "1080p_mp4": {
+    "name": "1080p_mp4",
     "providerMapping": {
-      "encodingcom": "preset_manual_id"
-    }
-  },
-  "preset-1": {
-    "name": "preset-1",
+      "elastictranscoder": "1351620000001-000001"
+    },
     "output": {
       "extension": "mp4"
-    },
+    }
+  },
+  "sample_preset": {
+    "name": "sample_preset",
     "providerMapping": {
-      "elastictranscoder": "1281742-93939",
-      "elementalconductor": "abc123"
+      "elastictranscoder": "1477507104705-jb2p0b",
+      "elementalconductor": "sample_preset",
+      "encodingcom": "sample_preset"
+    },
+    "output": {
+      "extension": "m3u8"
     }
   }
 }
@@ -133,12 +161,12 @@ $ curl -X GET http://api.host.com/presetmaps
 ### Deleting PresetMap
 
 ```
-$  curl -X DELETE http://api.host.com/presetmaps/preset-1
+$  curl -XDELETE http://api.host.com/presetmaps/preset-1
 ```
 
 ### Creating a Job
 
-To create a job you need to specify a few required parameters: one or more `preset`, a `provider`, a video `source`. Additionally, there are optional parameters such as: callback URLs that notifies the transcoding progress and completion of the job and streaming parameters in case you want to create Adaptive Streamings outputs (HLS, DASH) 
+To create a job you need to specify a few required parameters: one or more `preset`, a `provider`, a video `source`. Additionally, there are optional parameters such as: callback URLs that notifies the transcoding progress and completion of the job and streaming parameters in case you want to create Adaptive Streamings outputs (HLS, DASH)
 
 See an example below for `job.json`:
 
@@ -165,7 +193,7 @@ $ curl -X POST -H "Content-Type: application/json" -d @job.json  http://api.host
 {"jobId":"95e1ebbd6330f2b3"}
 ```
 
-It's important to note that your callback server should be able to handle POST requests from the API. 
+It's important to note that your callback server should be able to handle POST requests from the API.
 
 ### Getting Job Details
 
