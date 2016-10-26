@@ -166,34 +166,53 @@ $  curl -XDELETE http://api.host.com/presetmaps/preset-1
 
 ### Creating a Job
 
-To create a job you need to specify a few required parameters: one or more `preset`, a `provider`, a video `source`. Additionally, there are optional parameters such as: callback URLs that notifies the transcoding progress and completion of the job and streaming parameters in case you want to create Adaptive Streamings outputs (HLS, DASH)
+To create a job you need to specify a few required parameters: one or more
+`outputs` (preset + file name), a `provider` and a video `source`.
+Additionally, you can also provide some streaming parameters, used for Adaptive
+Streaming outputs (such as HLS and DASH, currently only HLS is supported).
 
 See an example below for `job.json`:
 
 ```json
 {
-  "presets": ["preset_1", "preset_2"],
+  "outputs": [
+    {"preset": "720p_mp4", "fileName": "my_video_720p.mp4"},
+    {"preset": "1080p_mp4", "fileName": "my_video_1080p.mp4"},
+    {"preset": "256p_hls", "fileName": "hls/my_video_480p.m3u8"},
+    {"preset": "480p_hls", "fileName": "hls/my_video_480p.m3u8"},
+    {"preset": "720p_hls", "fileName": "hls/my_video_720p.m3u8"},
+    {"preset": "1080p_hls", "fileName": "hls/my_video_1080p.m3u8"},
+    {"preset": "2160p_hls", "fileName": "hls/my_video_2160p.m3u8"}
+  ],
   "provider": "encodingcom",
-  "source": "http://nytimes.com/BickBuckBunny.mov?nocopy",
-  "statusCallbackInterval": 5,
-  "statusCallbackURL": "http://callback.server.com/status",
-  "completionCallbackURL": "http://callback.server.com/done",
+  "source": "s3://somebucket/folder/my_video.mov",
   "streamingParams": {
-    "SegmentDuration": 10,
-    "Protocol": "hls"
+    "playlistFileName": "hls/playlist.m3u8",
+    "segmentDuration": 5,
+    "protocol": "hls"
   }
 }
 ```
+
 Then, make a POST request to the API:
+
 ```
 $ curl -X POST -H "Content-Type: application/json" -d @job.json  http://api.host.com/jobs
 ```
-
 ```json
 {"jobId":"95e1ebbd6330f2b3"}
 ```
 
-It's important to note that your callback server should be able to handle POST requests from the API.
+All file names are optional, the transcoding-api will pick some defaults:
+
+ - ``fileName``: the default file name is derived from the source file and the
+   preset information
+   ``<source_file_minus_extension>_<preset_name>.<preset_extension>`` (for
+   example, using the preset "sample_preset" defined above and the file
+   "my_video.mov", the transcoding-api would pick
+   "my_video_sample_preset.m3u8")
+ - ``playlistFilename``: the default value is ``hls/index.m3u8`` when protocol
+   is "hls", otherwise no default value is assumed.
 
 ### Getting Job Details
 
