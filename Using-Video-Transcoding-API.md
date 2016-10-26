@@ -221,17 +221,32 @@ With the `jobId` returned by job creation:
 ```
 $ curl -X GET http://api.host.com/jobs/95e1ebbd6330f2b3
 ```
-
 ```json
 {
-  "outputDestination": "s3://output-bucket",
-  "providerJobId": "114",
-  "providerName": "elementalconductor",
+  "providerJobId": "1477508730516-t2yo6o",
+  "status": "started",
+  "providerName": "elastictranscoder",
+  "progress": 0,
   "providerStatus": {
-    "pct_complete": "0",
-    "status": "pending",
-    "submitted": "2016-03-31T22:01:16Z"
+    "outputs": {
+      "cbdf9a3886b84c10/awesome_video.mp4": ""
+    }
   },
-  "status": "queued"
+  "output": {
+    "destination": "s3://mybucket/cbdf9a3886b84c10",
+    "files": [
+      {
+        "path": "s3://mybucket/cbdf9a3886b84c10/awesome_video.mp4",
+        "container": "mp4",
+        "videoCodec": "H.264",
+        "height": 0,
+        "width": 0
+      }
+    ]
+  },
+  "mediaInfo": {}
 }
 ```
+
+Please notice the the "providerStatus" field is provider specific and intended
+for debugging. All the other fields are reported in all providers.
