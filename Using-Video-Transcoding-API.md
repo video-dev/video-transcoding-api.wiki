@@ -106,6 +106,12 @@ $ curl -X POST -d @preset.json http://api.host.com/presets
 }
 ```
 
+### Deleting Preset
+
+```
+$  curl -XDELETE http://api.host.com/presets/preset-1
+```
+
 ### Creating a PresetMap
 
 Sometimes users want to reuse a preset that's already defined in the provider,
