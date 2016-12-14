@@ -1,4 +1,11 @@
-This document aims to guide the steps to integrate a transcoding provider with the Video Transcoding API. 
+This document aims to describe the steps to integrate a transcoding provider with the Video Transcoding API.
+
+In a high level, an encoding provider should be able to store **Presets** and run encoding **Jobs**. 
+
+A Preset consists of a set of configurations such as _codec_, _resolution_, _bitrate_, _GOP size_ and others. The Transcoding API will be responsible to call the `CreatePreset()` method and map the `presetID` returned by the call in an internal **PresetMap** so the same Preset Name can be reused across all providers.
+
+
+[Here](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go) you can see the Preset type. You can also check the [presets being used](github.com/nytimes/video-presets) at The New York Times.
 
 ## TranscodingProvider Interface
 
