@@ -1,34 +1,42 @@
-This document aims to describe the steps to integrate a transcoding provider with the Video Transcoding API.
+This document aims to describe the steps to integrate a transcoding provider with the Video Transcoding API. In a high level, an encoding provider should be able to store **Presets** and run encoding **Jobs**. 
 
-In a high level, an encoding provider should be able to store **Presets** and run encoding **Jobs**. 
+# TranscodingProvider Interface
 
-A Preset consists of a set of configurations such as _codec_, _resolution_, _bitrate_, _GOP size_ and others. The Transcoding API will be responsible to call the `CreatePreset()` method and map the `presetID` returned by the call in an internal **PresetMap** so the same Preset Name can be reused across all providers.
+### func (t *TranscodingProvider) CreatePreset([db.Preset](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go)) (string, error)
+
+A Preset consists of a set of configurations such as _codec_, _resolution_, _bitrate_, _GOP size_ and others. The Transcoding API will be responsible to call the `CreatePreset()` method and map the `presetID` returned by the call in an internal **PresetMap** so the same Preset can be reused across all providers.
+
+Alternatively, if your encoding provider doesn't support the creation and handling of presets, you can use the API's `LocalPreset` which leverages our internal database to save them. For an example on how to do it, you can checkout [Zencoder integration](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/zencoder/zencoder.go#L364-L385).
+
+You can check the [presets being used](github.com/nytimes/video-presets) at The New York Times.
+
+### func (t *TranscodingProvider) DeletePreset(presetID string) error
+
+Delete the preset on the provider.
+
+### func (t *TranscodingProvider) GetPreset(presetID string) (interface{}, error)
+
+Returns a interface{} with the provider's preset.
+
+### func (t *TranscodingProvider) Transcode([db.Job](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go)) ([JobStatus](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/provider.go), error)
+
+This is the main function for the integration. When triggering a new job, the Transcoding API will call this function 
+
+### func (t *TranscodingProvider) JobStatus([db.Job](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go)) ([JobStatus](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/provider.go), error)
+
+#### func (t *TranscodingProvider) CancelJob(jobID string) error
+
+#### func (t *TranscodingProvider) Healthcheck() error
+Healthcheck should return nil if the provider is currently available for transcoding videos, otherwise it should return an error explaining what's going on.
+
+### func (t *TranscodingProvider) Capabilities() Capabilities
 
 
-[Here](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go) you can see the Preset type. You can also check the [presets being used](github.com/nytimes/video-presets) at The New York Times.
+# Structs
 
-## TranscodingProvider Interface
+Here you can see the most important structs for the integration. You can always look at the [types](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go#L12) file and [provider structs](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/provider.go).
 
-```go
-type TranscodingProvider interface {
-	Transcode(*db.Job) (*JobStatus, error)
-	JobStatus(*db.Job) (*JobStatus, error)
-	CancelJob(id string) error
-	CreatePreset(db.Preset) (string, error)
-	DeletePreset(presetID string) error
-	GetPreset(presetID string) (interface{}, error)
-
-	// Healthcheck should return nil if the provider is currently available
-	// for transcoding videos, otherwise it should return an error
-	// explaining what's going on.
-	Healthcheck() error
-
-	// Capabilities describes the capabilities of the provider.
-	Capabilities() Capabilities
-}
-```
-
-### Job Struct
+### Job
 
 ```go
 type Job struct {
@@ -42,7 +50,29 @@ type Job struct {
 }
 ```
 
-### JobStatus Struct
+### StreamingParams
+
+This struct is used when the Job has HLS outputs.
+
+```go
+type StreamingParams struct {
+	SegmentDuration uint `redis-hash:"segmentDuration" json:"segmentDuration"`
+	Protocol string `redis-hash:"protocol" json:"protocol"`
+	PlaylistFileName string `redis-hash:"playlistFileName" json:"playlistFileName,omitempty"`
+}
+```
+
+### TranscodeOutput
+
+TranscodeOutput represents a transcoding output. It's a combination of the preset and the output file name.
+
+```go
+type TranscodeOutput struct {
+	Preset PresetMap `redis-hash:"presetmap,expand" json:"presetmap"`
+	FileName string `redis-hash:"filename" json:"filename"`
+```
+
+### JobStatus
 
 ```go
 type JobStatus struct {
