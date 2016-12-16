@@ -8,7 +8,7 @@ A Preset consists of a set of configurations such as _codec_, _resolution_, _bit
 
 Alternatively, if your encoding provider doesn't support the creation and handling of presets, you can use the API's `LocalPreset` which leverages our internal database to save them. For an example on how to do it, you can checkout [Zencoder integration](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/zencoder/zencoder.go#L364-L385).
 
-You can check the [presets being used](github.com/nytimes/video-presets) at The New York Times.
+You can check the [presets being used](http://github.com/nytimes/video-presets) at The New York Times.
 
 ### func (t *TranscodingProvider) DeletePreset(presetID string) error
 
