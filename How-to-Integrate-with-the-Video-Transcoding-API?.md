@@ -20,21 +20,28 @@ Returns a interface{} with the provider's preset.
 
 ### func (t *TranscodingProvider) Transcode([db.Job](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go)) ([JobStatus](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/provider.go), error)
 
-This is the main function for the integration. When triggering a new job, the Transcoding API will call this function 
+This is the main function for the integration. When triggering a new job, the Transcoding API will call this function with a set of outputs (which is basically a map of output filename and the preset to be applied to the given output). In case that one or more of the outputs is ABR, the `StreamingParams` struct will be filled with some details such as `SegmentDuration` and `PlaylistFilename`. Make sure to pass `hls` or `dash` on the `Protocol` field.
 
 ### func (t *TranscodingProvider) JobStatus([db.Job](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go)) ([JobStatus](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/provider.go), error)
 
+Every time that a client makes `GET /jobs/JobID`, the Transcoding API will call this method. The `JobStatus` struct contains information such as the `Progress` and `State` of the job. There's also a `ProviderStatus` field that can be filled with any details related to the provider.
+
 #### func (t *TranscodingProvider) CancelJob(jobID string) error
 
+Cancel the job on the provider.
+
 #### func (t *TranscodingProvider) Healthcheck() error
-Healthcheck should return nil if the provider is currently available for transcoding videos, otherwise it should return an error explaining what's going on.
+
+Healthcheck should return nil if the provider is currently available for transcoding videos, otherwise, it should return an error explaining what's going on.
 
 ### func (t *TranscodingProvider) Capabilities() Capabilities
+
+Capabilities describes the available features in the provider. It defines which input and output formats/codecs/containers the provider supports, along with supported destinations (s3, ftp, etc).
 
 
 # Structs
 
-Here you can see the most important structs for the integration. You can always look at the [types](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go#L12) file and [provider structs](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/provider.go).
+Here are the most important structs for the integration. You can always look at the [types](https://github.com/NYTimes/video-transcoding-api/blob/master/db/types.go#L12) file and [provider structs](https://github.com/NYTimes/video-transcoding-api/blob/master/provider/provider.go).
 
 ### Job
 
