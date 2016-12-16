@@ -26,11 +26,11 @@ This is the main function for the integration. When triggering a new job, the Tr
 
 Every time that a client makes `GET /jobs/JobID`, the Transcoding API will call this method. The `JobStatus` struct contains information such as the `Progress` and `State` of the job. There's also a `ProviderStatus` field that can be filled with any details related to the provider.
 
-#### func (t *TranscodingProvider) CancelJob(jobID string) error
+### func (t *TranscodingProvider) CancelJob(jobID string) error
 
 Cancel the job on the provider.
 
-#### func (t *TranscodingProvider) Healthcheck() error
+### func (t *TranscodingProvider) Healthcheck() error
 
 Healthcheck should return nil if the provider is currently available for transcoding videos, otherwise, it should return an error explaining what's going on.
 
